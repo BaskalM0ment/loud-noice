@@ -5,213 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Loud Sound Warning</title>
   <style>
-    :root {
-      --bg: #0b0b12;
-      --panel: #151524;
-      --text: #e8e8f0;
-      --accent: #ff3b3b;
-      --muted: #9aa0a6;
-    }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: radial-gradient(1200px 800px at 50% -10%, #23233a 0%, var(--bg) 60%); }
-    .screen { display: grid; place-items: center; min-height: 100%; padding: 24px; }
-    .card { width: min(720px, 92vw); background: linear-gradient(180deg, #19192b, var(--panel)); border: 1px solid #2a2a44; border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); }
-    h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 40px); letter-spacing: .3px; }
-    p { line-height: 1.6; color: #d7d7e1; }
-    .warning { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
-    .enter { display: inline-block; margin-top: 18px; font-weight: 800; text-decoration: none; color: var(--text); padding: 14px 20px; border-radius: 14px; background: linear-gradient(180deg, #ff5a5a, #c81d1d); box-shadow: 0 10px 18px rgba(200,29,29,.35); border: 0; cursor: pointer; }
-    .enter:active { transform: translateY(1px); }
-    .muted { color: var(--muted); font-size: 14px; }
-
-    /* Controls */
-    .controls { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    button { font-weight: 700; padding: 12px 16px; border-radius: 12px; border: 1px solid #2b2b44; background: #1c1c31; color: var(--text); cursor: pointer; }
-    button.primary { background: #2b2bff; border-color: #2b2bff; }
-    button.danger { background: #3b1d1d; border-color: #5a1d1d; }
-    button:active { transform: translateY(1px); }
-    input[type="range"] { width: clamp(220px, 40vw, 420px); }
-    .status { font-size: 14px; color: var(--muted); }
-
-    .kbd { display: inline-block; padding: 2px 6px; border: 1px solid #44445e; border-bottom-width: 3px; border-radius: 6px; background: #141424; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #cbd0ff; }
+    body, html { margin: 0; padding: 0; height: 100%; background: #0b0b12; color: #fff; font-family: Arial, sans-serif; display: flex; align-items: center; justify-content: center; }
+    #gate { text-align: center; }
+    #gate h1 { font-size: 2rem; color: red; }
+    #gate p { margin: 20px 0; }
+    #gate button { background: red; border: none; padding: 15px 30px; font-size: 1.2rem; border-radius: 8px; color: #fff; cursor: pointer; }
+    #app { display: none; text-align: center; }
+    #app h1 { font-size: 2rem; margin-bottom: 20px; }
+    #app button { margin: 10px; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+    #playBtn { background: green; color: white; }
+    #stopBtn { background: darkred; color: white; }
   </style>
 </head>
 <body>
-  <!-- GATE / WARNING SCREEN -->
-  <section id="gate" class="screen" aria-labelledby="gate-title">
-    <div class="card">
-      <h1 id="gate-title">Enter at your own risk</h1>
-      <p class="warning">This site can play very loud noise.</p>
-      <p>Protect your hearing. Check your device volume first and consider using low volume or headphones. By continuing you confirm you understand the risks.</p>
-      <button id="enterBtn" class="enter" aria-describedby="enter-desc">ENTER AT YOUR OWN RISK</button>
-      <p id="enter-desc" class="muted">You’ll be taken to the main page with Play/Stop and a volume slider.</p>
-    </div>
-  </section>
+  <!-- Warning Screen -->
+  <div id="gate">
+    <h1>ENTER AT YOUR OWN RISK</h1>
+    <p>This site will play very loud sounds. Continue only if you are prepared.</p>
+    <button id="enterBtn">Enter</button>
+  </div>
 
-  <!-- MAIN APP -->
-  <section id="app" class="screen" hidden aria-labelledby="app-title">
-    <div class="card">
-      <h1 id="app-title">Loud Noise Player</h1>
-      <p class="muted">Tip: Press <span class="kbd">Esc</span> any time to stop sound instantly.</p>
-      <div class="controls">
-        <div class="row">
-          <button id="playBtn" class="primary" aria-pressed="false">Play</button>
-          <button id="stopBtn" class="danger">Stop</button>
-        </div>
-        <div class="row" aria-label="Volume">
-          <label for="vol">Volume</label>
-          <input id="vol" type="range" min="0" max="100" value="10" step="1" />
-          <span id="volVal" class="status">10%</span>
-          <button id="muteBtn">Mute</button>
-        </div>
-        <div class="status" id="status">Ready.</div>
-      </div>
-    </div>
-  </section>
+  <!-- Main Website -->
+  <div id="app">
+    <h1>Loud Noise Player</h1>
+    <button id="playBtn">Play Loud Sound</button>
+    <button id="stopBtn">Stop</button>
+  </div>
 
   <script>
-    // ======== Safe loud-noise generator (white noise) ========
-    const state = {
-      ctx: null,
-      gain: null,
-      comp: null,
-      source: null,
-      buffer: null,
-      playing: false,
-      muted: false,
-    };
-
+    const enterBtn = document.getElementById('enterBtn');
     const gate = document.getElementById('gate');
     const app = document.getElementById('app');
-    const enterBtn = document.getElementById('enterBtn');
     const playBtn = document.getElementById('playBtn');
     const stopBtn = document.getElementById('stopBtn');
-    const vol = document.getElementById('vol');
-    const volVal = document.getElementById('volVal');
-    const muteBtn = document.getElementById('muteBtn');
-    const status = document.getElementById('status');
 
-    function initAudio() {
-      if (state.ctx) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      state.ctx = new AudioCtx();
+    let ctx, source, gain;
 
-      // Create a gentle dynamics compressor to avoid clipping.
-      state.comp = state.ctx.createDynamicsCompressor();
-      state.comp.threshold.setValueAtTime(-12, state.ctx.currentTime);
-      state.comp.knee.setValueAtTime(24, state.ctx.currentTime);
-      state.comp.ratio.setValueAtTime(12, state.ctx.currentTime);
-      state.comp.attack.setValueAtTime(0.003, state.ctx.currentTime);
-      state.comp.release.setValueAtTime(0.25, state.ctx.currentTime);
-
-      state.gain = state.ctx.createGain();
-      // Start at LOW volume (10%). Users can raise it themselves.
-      setVolumeFromSlider();
-
-      state.gain.connect(state.comp);
-      state.comp.connect(state.ctx.destination);
-
-      // Prebuild a 2-second white noise buffer and loop it.
-      const seconds = 2;
-      state.buffer = state.ctx.createBuffer(1, seconds * state.ctx.sampleRate, state.ctx.sampleRate);
-      const data = state.buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        data[i] = (Math.random() * 2 - 1); // white noise
-      }
-      setStatus('Ready.');
-    }
-
-    function makeSource() {
-      const src = state.ctx.createBufferSource();
-      src.buffer = state.buffer;
-      src.loop = true;
-      src.connect(state.gain);
-      return src;
-    }
-
-    function play() {
-      if (!state.ctx) initAudio();
-      if (state.playing) return;
-      state.source = makeSource();
-      // Smooth ramp up to avoid sudden blasts
-      const now = state.ctx.currentTime;
-      state.gain.gain.cancelScheduledValues(now);
-      const target = sliderToGain(vol.value);
-      state.gain.gain.setValueAtTime(0.0001, now);
-      state.gain.gain.exponentialRampToValueAtTime(Math.max(target, 0.0001), now + 0.25);
-      state.source.start();
-      state.playing = true;
-      playBtn.setAttribute('aria-pressed', 'true');
-      setStatus('Playing white noise…');
-    }
-
-    function stop() {
-      if (state.source) {
-        try { state.source.stop(); } catch (_) {}
-        try { state.source.disconnect(); } catch (_) {}
-        state.source = null;
-      }
-      state.playing = false;
-      playBtn.setAttribute('aria-pressed', 'false');
-      setStatus('Stopped.');
-    }
-
-    function setStatus(msg) { status.textContent = msg; }
-
-    function sliderToGain(val) {
-      // Map 0–100 slider to a perceptual gain curve (0.0–1.0)
-      const x = Math.min(Math.max(Number(val) / 100, 0), 1);
-      // Exponential-ish curve: quiet control at low end, more change later
-      return Math.pow(x, 2.2);
-    }
-
-    function setVolumeFromSlider() {
-      if (!state.ctx || !state.gain) return;
-      const g = sliderToGain(vol.value);
-      const now = state.ctx.currentTime;
-      state.gain.gain.cancelScheduledValues(now);
-      state.gain.gain.setTargetAtTime(g, now, 0.05);
-      volVal.textContent = `${vol.value}%`;
-      setStatus(state.playing ? `Playing at ${vol.value}% volume.` : `Volume set to ${vol.value}%.`);
-    }
-
-    // ======== UI Wiring ========
     enterBtn.addEventListener('click', () => {
-      // Transition to app screen; this click also satisfies autoplay policies.
-      gate.hidden = true;
-      app.hidden = false;
-      initAudio();
-      // Do NOT auto-play. User must press Play.
+      gate.style.display = 'none';
+      app.style.display = 'block';
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      gain = ctx.createGain();
+      gain.connect(ctx.destination);
     });
+
+    function createNoiseBuffer() {
+      const bufferSize = 2 * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
 
     playBtn.addEventListener('click', () => {
-      if (!state.playing) play(); else stop();
+      if (source) return;
+      source = ctx.createBufferSource();
+      source.buffer = createNoiseBuffer();
+      source.loop = true;
+      source.connect(gain);
+      gain.gain.value = 1;
+      source.start(0);
     });
 
-    stopBtn.addEventListener('click', stop);
-
-    vol.addEventListener('input', setVolumeFromSlider);
-
-    muteBtn.addEventListener('click', () => {
-      state.muted = !state.muted;
-      if (state.muted) {
-        muteBtn.textContent = 'Unmute';
-        state.gain.gain.setTargetAtTime(0.0001, state.ctx.currentTime, 0.03);
-        setStatus('Muted.');
-      } else {
-        muteBtn.textContent = 'Mute';
-        setVolumeFromSlider();
+    stopBtn.addEventListener('click', () => {
+      if (source) {
+        source.stop();
+        source.disconnect();
+        source = null;
       }
-    });
-
-    // Emergency stop on Escape key
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') stop();
-    });
-
-    // Be nice: pause audio when tab loses focus
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop();
     });
   </script>
 </body>
